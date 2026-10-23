@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1936" viewBox="0 0 1120 1936" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">
+  <defs><marker id="head-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1b1b3a"/></marker><marker id="head-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c0392b"/></marker><marker id="head-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1e7d46"/></marker><marker id="head-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#22678f"/></marker></defs>
+  <rect width="1120" height="1936" fill="#ffffff"/>
+  <text x="560" y="44" font-size="23" font-weight="bold" fill="#0b0b2e" text-anchor="middle">Cycle de vie de l'authentification JWT : accessToken / refreshToken</text>
+  <text x="560" y="70" font-size="14" fill="#55556b" text-anchor="middle">Batcave, TP3 : connexion, expiration, rafraîchissement transparent, rejeu et révocation</text>
+  <rect x="20" y="197" width="1080" height="305" rx="10" fill="#22678f" fill-opacity="0.07" stroke="#22678f" stroke-opacity="0.35"/>
+  <text x="36" y="221" font-size="15" font-weight="bold" fill="#22678f">1. Connexion : POST /login dépose deux cookies distincts</text>
+  <rect x="20" y="524" width="1080" height="196" rx="10" fill="#1b1b3a" fill-opacity="0.07" stroke="#1b1b3a" stroke-opacity="0.35"/>
+  <text x="36" y="548" font-size="15" font-weight="bold" fill="#1b1b3a">2. Requête authentifiée (stateless : aucune lecture en base)</text>
+  <rect x="20" y="742" width="1080" height="276" rx="10" fill="#c0392b" fill-opacity="0.07" stroke="#c0392b" stroke-opacity="0.35"/>
+  <text x="36" y="766" font-size="15" font-weight="bold" fill="#c0392b">3. Expiration : le middleware rejette avec un 401</text>
+  <rect x="20" y="1040" width="1080" height="361" rx="10" fill="#22678f" fill-opacity="0.07" stroke="#22678f" stroke-opacity="0.35"/>
+  <text x="36" y="1064" font-size="15" font-weight="bold" fill="#22678f">4. Rafraîchissement automatique en arrière-plan</text>
+  <rect x="20" y="1423" width="1080" height="196" rx="10" fill="#1e7d46" fill-opacity="0.07" stroke="#1e7d46" stroke-opacity="0.35"/>
+  <text x="36" y="1447" font-size="15" font-weight="bold" fill="#1e7d46">5. Rejeu transparent de la requête initiale</text>
+  <rect x="20" y="1641" width="1080" height="231" rx="10" fill="#1b1b3a" fill-opacity="0.07" stroke="#1b1b3a" stroke-opacity="0.35"/>
+  <text x="36" y="1665" font-size="15" font-weight="bold" fill="#1b1b3a">6. Déconnexion et révocation</text>
+  
+  <line x1="150" y1="150" x2="150" y2="1872" stroke="#9a9ab0" stroke-width="1.5" stroke-dasharray="4 5"/>
+  <rect x="35" y="95" width="230" height="55" rx="8" fill="#0b0b2e"/>
+  <text x="150" y="118" font-size="14.5" font-weight="bold" fill="#ffffff" text-anchor="middle">Navigateur / Frontend</text>
+  <text x="150" y="138" font-size="11.5" fill="#9fd3ea" text-anchor="middle">login.js · dashboard.js</text>
+  <line x1="430" y1="150" x2="430" y2="1872" stroke="#9a9ab0" stroke-width="1.5" stroke-dasharray="4 5"/>
+  <rect x="315" y="95" width="230" height="55" rx="8" fill="#0b0b2e"/>
+  <text x="430" y="118" font-size="14.5" font-weight="bold" fill="#ffffff" text-anchor="middle">Middleware</text>
+  <text x="430" y="138" font-size="11.5" fill="#9fd3ea" text-anchor="middle">checkJWT()</text>
+  <line x1="700" y1="150" x2="700" y2="1872" stroke="#9a9ab0" stroke-width="1.5" stroke-dasharray="4 5"/>
+  <rect x="585" y="95" width="230" height="55" rx="8" fill="#0b0b2e"/>
+  <text x="700" y="118" font-size="14.5" font-weight="bold" fill="#ffffff" text-anchor="middle">API / Serveur Express</text>
+  <text x="700" y="138" font-size="11.5" fill="#9fd3ea" text-anchor="middle">routes/auth.js · routes/user.js</text>
+  <line x1="970" y1="150" x2="970" y2="1872" stroke="#9a9ab0" stroke-width="1.5" stroke-dasharray="4 5"/>
+  <rect x="855" y="95" width="230" height="55" rx="8" fill="#0b0b2e"/>
+  <text x="970" y="118" font-size="14.5" font-weight="bold" fill="#ffffff" text-anchor="middle">Base de données SQLite</text>
+  <text x="970" y="138" font-size="11.5" fill="#9fd3ea" text-anchor="middle">users · refresh_tokens</text>
+  <line x1="150" y1="267" x2="697" y2="267" stroke="#1b1b3a" stroke-width="2" marker-end="url(#head-ink)"/>
+  <text x="425" y="242" font-size="13" text-anchor="middle" font-weight="bold" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">POST /api/auth/login</text>
+  <text x="425" y="259" font-size="13" text-anchor="middle" font-weight="normal" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">{ username, password }</text>
+  <line x1="700" y1="315" x2="967" y2="315" stroke="#1b1b3a" stroke-width="2" marker-end="url(#head-ink)"/>
+  <text x="835" y="290" font-size="13" text-anchor="middle" font-weight="bold" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">SELECT * FROM users</text>
+  <text x="835" y="307" font-size="13" text-anchor="middle" font-weight="normal" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">puis bcrypt.compare()</text>
+  <line x1="700" y1="363" x2="967" y2="363" stroke="#1b1b3a" stroke-width="2" marker-end="url(#head-ink)"/>
+  <text x="835" y="338" font-size="13" text-anchor="middle" font-weight="bold" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">INSERT INTO refresh_tokens</text>
+  <text x="835" y="355" font-size="13" text-anchor="middle" font-weight="normal" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">sha256(jeton aléatoire), expire dans 7 jours</text>
+  <path d="M 700 379 h 34 v 40 h -31" fill="none" stroke="#1b1b3a" stroke-width="2" marker-end="url(#head-ink)"/>
+  <text x="744" y="395" font-size="13" text-anchor="start" font-weight="normal" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">jwt.sign({ id, role, is2FAVerified }, JWT_SECRET)</text>
+  <text x="744" y="412" font-size="13" text-anchor="start" font-weight="normal" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">expiresIn : 15 s</text>
+  <line x1="700" y1="484" x2="153" y2="484" stroke="#1e7d46" stroke-width="2" stroke-dasharray="8 5" marker-end="url(#head-green)"/>
+  <text x="425" y="442" font-size="13" text-anchor="middle" font-weight="bold" fill="#1e7d46" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">200 OK + deux cookies httpOnly, sameSite=strict</text>
+  <text x="425" y="459" font-size="13" text-anchor="middle" font-weight="normal" fill="#1e7d46" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">Set-Cookie: token=&lt;JWT&gt;  (15 s)</text>
+  <text x="425" y="476" font-size="13" text-anchor="middle" font-weight="normal" fill="#1e7d46" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">Set-Cookie: refreshToken=&lt;opaque&gt;  (7 j, path=/api/auth)</text>
+  <line x1="150" y1="594" x2="427" y2="594" stroke="#1b1b3a" stroke-width="2" marker-end="url(#head-ink)"/>
+  <text x="290" y="569" font-size="13" text-anchor="middle" font-weight="bold" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">GET /api/user/me</text>
+  <text x="290" y="586" font-size="13" text-anchor="middle" font-weight="normal" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">cookie token envoyé automatiquement</text>
+  <path d="M 430 610 h 34 v 30 h -31" fill="none" stroke="#1b1b3a" stroke-width="2" marker-end="url(#head-ink)"/>
+  <text x="474" y="626" font-size="13" text-anchor="start" font-weight="normal" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">jwt.verify(token, JWT_SECRET) : OK</text>
+  <line x1="430" y1="671" x2="697" y2="671" stroke="#1b1b3a" stroke-width="2" marker-end="url(#head-ink)"/>
+  <text x="565" y="663" font-size="13" text-anchor="middle" font-weight="bold" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">next()  ·  req.user = payload du JWT</text>
+  <line x1="700" y1="702" x2="153" y2="702" stroke="#1e7d46" stroke-width="2" stroke-dasharray="8 5" marker-end="url(#head-green)"/>
+  <text x="425" y="694" font-size="13" text-anchor="middle" font-weight="bold" fill="#1e7d46" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">200 OK  { username, role, ... }</text>
+  <rect x="25" y="780" width="250" height="48" rx="6" fill="#fff6d6" stroke="#d6a400" stroke-width="1.5"/>
+  <text x="150" y="800" font-size="13" text-anchor="middle" font-weight="normal" fill="#1b1b3a">15 s plus tard : le cookie token expire</text>
+  <text x="150" y="817" font-size="13" text-anchor="middle" font-weight="normal" fill="#1b1b3a">et disparaît, refreshToken reste</text>
+  <line x1="150" y1="876" x2="427" y2="876" stroke="#1b1b3a" stroke-width="2" marker-end="url(#head-ink)"/>
+  <text x="290" y="851" font-size="13" text-anchor="middle" font-weight="bold" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">GET /api/user/me</text>
+  <text x="290" y="868" font-size="13" text-anchor="middle" font-weight="normal" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">sans cookie token</text>
+  <path d="M 430 892 h 34 v 30 h -31" fill="none" stroke="#c0392b" stroke-width="2" marker-end="url(#head-red)"/>
+  <text x="474" y="908" font-size="13" text-anchor="start" font-weight="normal" fill="#c0392b" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">jeton absent ou expiré</text>
+  <line x1="430" y1="953" x2="153" y2="953" stroke="#c0392b" stroke-width="2" stroke-dasharray="8 5" marker-end="url(#head-red)"/>
+  <text x="290" y="945" font-size="13" text-anchor="middle" font-weight="bold" fill="#c0392b" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">401 Unauthorized</text>
+  <rect x="25" y="969" width="250" height="31" rx="6" fill="#fff6d6" stroke="#d6a400" stroke-width="1.5"/>
+  <text x="150" y="989" font-size="13" text-anchor="middle" font-weight="normal" fill="#1b1b3a">apiFetch() met la requête en pause</text>
+  <line x1="150" y1="1110" x2="697" y2="1110" stroke="#1b1b3a" stroke-width="2" marker-end="url(#head-ink)"/>
+  <text x="425" y="1085" font-size="13" text-anchor="middle" font-weight="bold" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">POST /api/auth/refresh</text>
+  <text x="425" y="1102" font-size="13" text-anchor="middle" font-weight="normal" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">cookie refreshToken (path=/api/auth)</text>
+  <line x1="700" y1="1158" x2="967" y2="1158" stroke="#1b1b3a" stroke-width="2" marker-end="url(#head-ink)"/>
+  <text x="835" y="1133" font-size="13" text-anchor="middle" font-weight="bold" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">SELECT * FROM refresh_tokens</text>
+  <text x="835" y="1150" font-size="13" text-anchor="middle" font-weight="normal" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">WHERE token_hash = sha256(refreshToken)</text>
+  <line x1="970" y1="1206" x2="703" y2="1206" stroke="#1b1b3a" stroke-width="2" stroke-dasharray="8 5" marker-end="url(#head-ink)"/>
+  <text x="835" y="1181" font-size="13" text-anchor="middle" font-weight="bold" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">ligne trouvée</text>
+  <text x="835" y="1198" font-size="13" text-anchor="middle" font-weight="normal" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">non expirée, used = 0</text>
+  <line x1="700" y1="1254" x2="967" y2="1254" stroke="#1b1b3a" stroke-width="2" marker-end="url(#head-ink)"/>
+  <text x="835" y="1229" font-size="13" text-anchor="middle" font-weight="bold" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">Rotation : UPDATE used = 1</text>
+  <text x="835" y="1246" font-size="13" text-anchor="middle" font-weight="normal" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">+ INSERT nouveau refreshToken</text>
+  <line x1="700" y1="1319" x2="153" y2="1319" stroke="#1e7d46" stroke-width="2" stroke-dasharray="8 5" marker-end="url(#head-green)"/>
+  <text x="425" y="1277" font-size="13" text-anchor="middle" font-weight="bold" fill="#1e7d46" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">200 OK</text>
+  <text x="425" y="1294" font-size="13" text-anchor="middle" font-weight="normal" fill="#1e7d46" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">Set-Cookie: token=&lt;nouveau JWT&gt;  (15 s)</text>
+  <text x="425" y="1311" font-size="13" text-anchor="middle" font-weight="normal" fill="#1e7d46" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">Set-Cookie: refreshToken=&lt;nouveau&gt;  (7 j)</text>
+  <rect x="40" y="1335" width="1040" height="48" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1.5"/>
+  <text x="560" y="1355" font-size="13" text-anchor="middle" font-weight="normal" fill="#c0392b">Échec : refreshToken absent, expiré ou supprimé de la base  →  401  →  dashboard.js redirige vers login.html</text>
+  <text x="560" y="1372" font-size="13" text-anchor="middle" font-weight="normal" fill="#c0392b">Jeton déjà utilisé (vol détecté)  →  DELETE de tous les refreshTokens de l’utilisateur  →  tous ses appareils déconnectés</text>
+  <line x1="150" y1="1493" x2="427" y2="1493" stroke="#1b1b3a" stroke-width="2" marker-end="url(#head-ink)"/>
+  <text x="290" y="1468" font-size="13" text-anchor="middle" font-weight="bold" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">GET /api/user/me (rejouée)</text>
+  <text x="290" y="1485" font-size="13" text-anchor="middle" font-weight="normal" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">avec le nouveau cookie token</text>
+  <path d="M 430 1509 h 34 v 30 h -31" fill="none" stroke="#1b1b3a" stroke-width="2" marker-end="url(#head-ink)"/>
+  <text x="474" y="1525" font-size="13" text-anchor="start" font-weight="normal" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">jwt.verify() : OK</text>
+  <line x1="430" y1="1570" x2="697" y2="1570" stroke="#1b1b3a" stroke-width="2" marker-end="url(#head-ink)"/>
+  <text x="565" y="1562" font-size="13" text-anchor="middle" font-weight="bold" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">next()</text>
+  <line x1="700" y1="1601" x2="153" y2="1601" stroke="#1e7d46" stroke-width="2" stroke-dasharray="8 5" marker-end="url(#head-green)"/>
+  <text x="425" y="1593" font-size="13" text-anchor="middle" font-weight="bold" fill="#1e7d46" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">200 OK : les données restent affichées, aucune déconnexion</text>
+  <line x1="150" y1="1711" x2="697" y2="1711" stroke="#1b1b3a" stroke-width="2" marker-end="url(#head-ink)"/>
+  <text x="425" y="1686" font-size="13" text-anchor="middle" font-weight="bold" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">POST /api/auth/logout</text>
+  <text x="425" y="1703" font-size="13" text-anchor="middle" font-weight="normal" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">cookie refreshToken</text>
+  <line x1="700" y1="1759" x2="967" y2="1759" stroke="#1b1b3a" stroke-width="2" marker-end="url(#head-ink)"/>
+  <text x="835" y="1734" font-size="13" text-anchor="middle" font-weight="bold" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">DELETE FROM refresh_tokens</text>
+  <text x="835" y="1751" font-size="13" text-anchor="middle" font-weight="normal" fill="#1b1b3a" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">WHERE family_id = famille de ce refreshToken</text>
+  <line x1="700" y1="1807" x2="153" y2="1807" stroke="#1e7d46" stroke-width="2" stroke-dasharray="8 5" marker-end="url(#head-green)"/>
+  <text x="425" y="1782" font-size="13" text-anchor="middle" font-weight="bold" fill="#1e7d46" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">200 OK + Set-Cookie expirés</text>
+  <text x="425" y="1799" font-size="13" text-anchor="middle" font-weight="normal" fill="#1e7d46" paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">token et refreshToken effacés du navigateur</text>
+  <rect x="40" y="1823" width="1040" height="31" rx="6" fill="#fff6d6" stroke="#d6a400" stroke-width="1.5"/>
+  <text x="560" y="1843" font-size="13" text-anchor="middle" font-weight="normal" fill="#1b1b3a">Un refreshToken copié (Bat-phone volé) est désormais inutilisable : /refresh répond 401</text>
+  <line x1="40" y1="1906" x2="100" y2="1906" stroke="#1b1b3a" stroke-width="2" marker-end="url(#head-ink)"/>
+  <text x="112" y="1911" font-size="13" text-anchor="start" font-weight="normal" fill="#1b1b3a">requête</text>
+  <line x1="230" y1="1906" x2="290" y2="1906" stroke="#1e7d46" stroke-width="2" stroke-dasharray="8 5" marker-end="url(#head-green)"/>
+  <text x="302" y="1911" font-size="13" text-anchor="start" font-weight="normal" fill="#1b1b3a">réponse</text>
+  <line x1="420" y1="1906" x2="480" y2="1906" stroke="#c0392b" stroke-width="2" stroke-dasharray="8 5" marker-end="url(#head-red)"/>
+  <text x="492" y="1911" font-size="13" text-anchor="start" font-weight="normal" fill="#1b1b3a">rejet</text>
+  <text x="1080" y="1911" font-size="13" text-anchor="end" font-weight="normal" fill="#6b6b80" font-style="italic">TP3 · Le système de jetons de la Batcave</text>
+</svg>

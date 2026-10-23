@@ -65,3 +65,67 @@ batcave-sessions/
 ├── routes/batcave.js      /bat-computer, /admin/audit
 └── views/login.html
 ```
+
+## TP3 - `batcave-tokens` : JWT accessToken / refreshToken
+
+Le serveur ne garde plus aucune session en mémoire : l'identité voyage dans un JWT
+court (`token`, 15 s), renouvelé en arrière-plan grâce à un `refreshToken` opaque
+(7 jours) stocké dans SQLite.
+
+```bash
+cd batcave-tokens
+npm install
+cp .env.example .env    # puis générer une vraie clé (commande indiquée dans le fichier)
+npm run seed            # crée batman (ADMIN) et robin (USER)
+npm start               # http://localhost:3007
+```
+
+Comptes de test : `batman` / `gotham123` (ADMIN) et `robin` / `nightwing2024`.
+
+Schéma du flux (étape 1) : [`schema-flux-jwt.png`](schema-flux-jwt.png)
+
+![Cycle de vie accessToken / refreshToken](schema-flux-jwt.png)
+
+| Route | Description |
+|---|---|
+| `POST /api/auth/login` | Vérifie le mot de passe, dépose les cookies `token` et `refreshToken` |
+| `POST /api/auth/refresh` | Échange un refreshToken valide contre un nouveau couple de jetons |
+| `POST /api/auth/logout` | Supprime le refreshToken en base puis efface les cookies |
+| `POST /api/auth/change-password` | Ancien mot de passe vérifié, nouveau validé selon l'ANSSI (protégée) |
+| `POST /api/auth/verify-2fa` | Valide le code d'Alfred et émet un JWT `is2FAVerified: true` (protégée) |
+| `GET /api/user/me` | Profil lu dans le JWT (cookie ou `Authorization: Bearer`) |
+| `GET /api/user/secret-batmobile` | Réservée aux JWT `is2FAVerified: true` |
+
+Côté navigateur, `public/dashboard.js` passe tous ses appels par `apiFetch()` :
+sur un 401, la requête est mise en pause, `POST /api/auth/refresh` est appelé
+en arrière-plan, puis la requête est rejouée. Si le rafraîchissement échoue,
+retour à `login.html`.
+
+Challenges :
+1. **Rotation** : chaque `/refresh` marque l'ancien jeton `used` et en émet un nouveau.
+   Un jeton déjà utilisé qui revient signale un vol : tous les refreshTokens de
+   l'utilisateur sont supprimés.
+2. **Double validation** : le code d'Alfred s'affiche dans la console du serveur à
+   chaque connexion (6 chiffres, 5 minutes, 3 essais).
+3. **Bat-armure** : `checkJWT()` accepte aussi l'en-tête `Authorization: Bearer`.
+   Le jeton ne vit que 15 s, on l'enchaîne donc directement après le login :
+   ```bash
+   curl -s -c jar.txt -H 'Content-Type: application/json' \
+        -d '{"username":"batman","password":"gotham123"}' http://localhost:3007/api/auth/login
+   TOKEN=$(awk '$6=="token"{print $7}' jar.txt)
+   curl -H "Authorization: Bearer $TOKEN" http://localhost:3007/api/user/me
+   ```
+
+### Arborescence du TP3
+
+```
+batcave-tokens/
+├── server.js              point d'entrée, aucune route
+├── seed.js                crée les comptes de test
+├── .env                   PORT et JWT_SECRET (non versionné)
+├── config/db.js           tables users, refresh_tokens, codes_2fa
+├── middlewares/checkJWT.js
+├── routes/auth.js         /api/auth/login, refresh, logout, change-password, verify-2fa
+├── routes/user.js         /api/user/me, /api/user/secret-batmobile
+└── public/                login.html/.js, dashboard.html/.js
+```
