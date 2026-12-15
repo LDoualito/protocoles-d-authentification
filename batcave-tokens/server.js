@@ -6,9 +6,11 @@ require('dotenv').config();
 
 const express = require('express');
 const cookieParser = require('cookie-parser');
+const helmet = require('helmet');
 const path = require('path');
 
 const authRouter = require('./routes/auth');
+const twofaRouter = require('./routes/twofa');
 const userRouter = require('./routes/user');
 
 if (!process.env.JWT_SECRET) {
@@ -19,6 +21,9 @@ if (!process.env.JWT_SECRET) {
 const app = express();
 const PORT = process.env.PORT;
 
+// TP4 : en premier, pour que toutes les réponses aient les en-têtes de sécurité
+app.use(helmet());
+
 app.use(express.json());
 app.use(cookieParser()); // remplit req.cookies, lu par checkJWT et /refresh
 
@@ -27,6 +32,7 @@ app.use(cookieParser()); // remplit req.cookies, lu par checkJWT et /refresh
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/api/auth', authRouter);
+app.use('/api', twofaRouter); // /api/setup-2fa, /api/confirm-2fa, /api/verify-2fa
 app.use('/api/user', userRouter);
 
 app.get('/', (req, res) => {

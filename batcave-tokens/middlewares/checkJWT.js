@@ -33,17 +33,4 @@ function checkJWT(req, res, next) {
     next();
 }
 
-// Challenge 2 : un JWT valide ne suffit pas, il faut aussi avoir saisi le code d'Alfred.
-// On répond 403 et non 401 : le jeton est bon, inutile que le frontend tente un /refresh.
-function require2FA(req, res, next) {
-    if (req.user.is2FAVerified !== true) {
-        return res.status(403).json({
-            code: '2FA_REQUIRED',
-            message: "Double validation requise : saisissez le code envoyé par Alfred"
-        });
-    }
-
-    next();
-}
-
-module.exports = { checkJWT, require2FA };
+module.exports = { checkJWT };

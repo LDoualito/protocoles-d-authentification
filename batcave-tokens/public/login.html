@@ -9,6 +9,7 @@
 <body class="container py-5">
     <h1>Acces a la Batcave</h1>
 
+    <!-- Etape 1 : le mot de passe -->
     <form id="login-form" class="col-md-4">
         <div class="mb-3">
             <label for="username" class="form-label">Nom d'utilisateur</label>
@@ -19,8 +20,32 @@
             <input type="password" class="form-control" id="password" name="password" required>
         </div>
         <button type="submit" class="btn btn-dark">Se connecter</button>
-        <p id="message" class="text-danger mt-3"></p>
     </form>
+
+    <!-- Affiche quand l'API repond requires2FA: true -->
+    <form id="verify-form" class="col-md-4" hidden>
+        <h2 class="h5">Double authentification</h2>
+        <div class="mb-3">
+            <label for="verify-code" class="form-label">Code a 6 chiffres de votre application</label>
+            <input type="text" class="form-control" id="verify-code" inputmode="numeric" maxlength="6" required>
+        </div>
+        <button type="submit" class="btn btn-dark">Verifier</button>
+    </form>
+
+    <!-- Affiche quand l'API repond 2FA_SETUP_REQUIRED -->
+    <form id="confirm-form" class="col-md-4" hidden>
+        <h2 class="h5">Activer la double authentification</h2>
+        <p>Scannez ce QR code avec Google Authenticator :</p>
+        <img id="qrcode" alt="QR code a scanner">
+        <p class="small">Ou saisissez cette cle : <code id="secret"></code></p>
+        <div class="mb-3">
+            <label for="confirm-code" class="form-label">Premier code a 6 chiffres</label>
+            <input type="text" class="form-control" id="confirm-code" inputmode="numeric" maxlength="6" required>
+        </div>
+        <button type="submit" class="btn btn-dark">Activer</button>
+    </form>
+
+    <p id="message" class="mt-3"></p>
 
     <script src="login.js"></script>
 </body>

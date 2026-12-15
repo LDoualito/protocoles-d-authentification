@@ -9,12 +9,16 @@ const db = new Database(path.join(__dirname, '..', 'database.db'));
 // Sans cette option, SQLite ignore les clés étrangères (et donc ON DELETE CASCADE)
 db.pragma('foreign_keys = ON');
 
+// TP4 : two_factor_secret est la clé partagée avec le téléphone (NULL au départ),
+// two_factor_enabled passe à 1 quand l'utilisateur a confirmé son premier code.
 db.exec(`
   CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT UNIQUE NOT NULL,
     password TEXT NOT NULL,
-    role TEXT NOT NULL DEFAULT 'USER'
+    role TEXT NOT NULL DEFAULT 'USER',
+    two_factor_secret TEXT,
+    two_factor_enabled INTEGER NOT NULL DEFAULT 0
   )
 `);
 
@@ -22,7 +26,6 @@ db.exec(`
 // le jeton lui-même : une fuite de la base ne donne aucun jeton utilisable.
 // family_id : challenge 1, identifie une connexion ; tous les jetons issus de ses rotations le partagent.
 // used : challenge 1, le jeton a déjà servi à un /refresh (rotation).
-// is_2fa_verified : challenge 2, l'appareil a validé le code d'Alfred.
 db.exec(`
   CREATE TABLE IF NOT EXISTS refresh_tokens (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -31,16 +34,14 @@ db.exec(`
     token_hash TEXT UNIQUE NOT NULL,
     expires_at INTEGER NOT NULL,
     used INTEGER NOT NULL DEFAULT 0,
-    is_2fa_verified INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
   )
 `);
 
-// Challenge 2 : code envoyé par Alfred, un seul en cours par utilisateur
+// TP4 : utilisateurs qui ont validé leur mot de passe et doivent encore saisir leur code TOTP
 db.exec(`
-  CREATE TABLE IF NOT EXISTS codes_2fa (
+  CREATE TABLE IF NOT EXISTS login_2fa (
     user_id INTEGER PRIMARY KEY,
-    code TEXT NOT NULL,
     expires_at INTEGER NOT NULL,
     attempts INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE

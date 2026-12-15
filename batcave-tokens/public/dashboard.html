@@ -10,27 +10,18 @@
     <h1>Bienvenue, Justicier <span id="username"></span></h1>
     <p class="text-muted">
         Role : <span id="role"></span> ·
-        Double validation : <span id="twofa"></span> ·
+        Droits : <span id="scopes"></span> ·
         accessToken valable jusqu'a <span id="expires"></span>
     </p>
 
     <div class="mb-4">
         <button id="reload-profile" class="btn btn-secondary">Actualiser mon profil</button>
         <button id="batmobile" class="btn btn-primary">Commandes de la Batmobile</button>
+        <button id="armory" class="btn btn-primary">Armurerie</button>
         <button id="logout" class="btn btn-dark">Se deconnecter</button>
     </div>
 
     <p id="status"></p>
-
-    <!-- Challenge 2 : affiché quand l'API répond 2FA_REQUIRED -->
-    <form id="twofa-form" class="col-md-4 mb-4" hidden>
-        <h2 class="h5">Code envoye par Alfred</h2>
-        <p class="text-muted small">Le code s'affiche dans la console du serveur.</p>
-        <div class="input-group">
-            <input type="text" class="form-control" id="code" inputmode="numeric" maxlength="6" required>
-            <button type="submit" class="btn btn-primary">Valider</button>
-        </div>
-    </form>
 
     <form id="password-form" class="col-md-4">
         <h2 class="h5">Modifier mon mot de passe</h2>

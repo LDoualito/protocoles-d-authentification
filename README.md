@@ -1,5 +1,9 @@
 # Protocoles d'authentification
 
+Node.js 22.14 ou plus récent est nécessaire pour `better-sqlite3`.
+Si `npm install` échoue sous Windows avec une erreur Visual Studio, utiliser
+`npm install --ignore-scripts` : les versions déjà compilées sont dans les paquets.
+
 ## TP1 - `batcave-security` : authentification HTTP Basic
 
 Les identifiants sont envoyés à chaque requête dans l'en-tête `Authorization`.
@@ -68,6 +72,8 @@ batcave-sessions/
 
 ## TP3 - `batcave-tokens` : JWT accessToken / refreshToken
 
+Version du TP3 visible sur la branche `tp3` : le TP4 modifie ce même dossier.
+
 Le serveur ne garde plus aucune session en mémoire : l'identité voyage dans un JWT
 court (`token`, 15 s), renouvelé en arrière-plan grâce à un `refreshToken` opaque
 (7 jours) stocké dans SQLite.
@@ -129,3 +135,38 @@ batcave-tokens/
 ├── routes/user.js         /api/user/me, /api/user/secret-batmobile
 └── public/                login.html/.js, dashboard.html/.js
 ```
+
+## TP4 - `batcave-tokens` : helmet et double authentification (2FA)
+
+Le mot de passe ne suffit plus : il faut aussi un code TOTP à 6 chiffres, généré par
+une application comme Google Authenticator.
+
+```bash
+cd batcave-tokens
+npm install
+cp .env.example .env    # si ce n'est pas déjà fait, puis générer une vraie clé
+rm -f database.db       # la base du TP3 n'a pas les nouvelles colonnes
+npm run seed
+npm start               # http://localhost:3007
+```
+
+| Route | Description |
+|---|---|
+| `POST /api/setup-2fa` | Vérifie le mot de passe, génère le secret et renvoie le QR code |
+| `POST /api/confirm-2fa` | Vérifie le premier code et passe `two_factor_enabled` à 1 |
+| `POST /api/auth/login` | 401 si mauvais mot de passe, 403 si 2FA non activée, sinon `requires2FA: true` |
+| `POST /api/verify-2fa` | Vérifie le code TOTP et dépose les cookies `token` et `refreshToken` |
+| `GET /api/user/secret-batmobile` | Demande le scope `batmobile:control` |
+| `GET /api/user/armory` | Demande le scope `armory:weapons` |
+
+- **Helmet** ajoute les en-têtes de sécurité (CSP, nosniff, X-Frame-Options...).
+- **accessToken** : 15 minutes au lieu de 15 secondes.
+- **`/api/setup-2fa`** redemande le mot de passe : `/login` refuse un compte sans 2FA,
+  l'utilisateur n'a donc pas encore de jeton à ce moment-là.
+- **Table `login_2fa`** : retient que le mot de passe vient d'être validé (5 minutes, 3 essais).
+  Sans elle, le code à 6 chiffres suffirait pour se connecter.
+
+Challenges :
+1. **Vol de jetons** : déjà en place depuis le TP3 (colonne `used`).
+2. **Scopes** : le JWT contient les droits de l'utilisateur, vérifiés par `checkScope()`.
+   Batman peut tout faire, Robin reçoit un 403 sur la Batmobile et l'armurerie.

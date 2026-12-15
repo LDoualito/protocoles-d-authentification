@@ -2,82 +2,20 @@
 
 const express = require('express');
 const bcrypt = require('bcrypt');
-const crypto = require('crypto');
-const jwt = require('jsonwebtoken');
 const { db } = require('../config/db');
 const { checkJWT } = require('../middlewares/checkJWT');
+const { hashToken, sendAccessToken, sendRefreshToken, clearAuthCookies } = require('../utils/tokens');
 
 const router = express.Router();
 
-const ACCESS_TOKEN_TTL = 15 * 1000;                 // 15 secondes, pour voir l'expiration en direct
-const REFRESH_TOKEN_TTL = 7 * 24 * 60 * 60 * 1000;  // 7 jours
-const CODE_2FA_TTL = 5 * 60 * 1000;                 // 5 minutes
-const CODE_2FA_MAX_ATTEMPTS = 3;
+const LOGIN_2FA_TTL = 5 * 60 * 1000; // 5 minutes pour saisir le code TOTP après le mot de passe
 
 // ANSSI : 12 caractères minimum, avec au moins 1 minuscule, 1 majuscule,
 // 1 chiffre et 1 caractère spécial (tout ce qui n'est ni lettre ni chiffre).
 const STRONG_PASSWORD = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{12,}$/;
 
-const cookieOptions = {
-    httpOnly: true,     // le JS du navigateur ne peut pas lire les jetons (anti-XSS)
-    sameSite: 'strict', // cookies non envoyés depuis un autre site (anti-CSRF)
-    // En HTTPS (production), cookies envoyés uniquement sur une connexion chiffrée.
-    // Désactivé en local car http://localhost n'est pas en HTTPS.
-    secure: process.env.NODE_ENV === 'production'
-};
-
-// Le refreshToken n'est envoyé qu'aux routes /api/auth (refresh, logout...) :
-// il ne voyage pas avec chaque appel d'API, ce qui limite son exposition.
-const refreshCookieOptions = { ...cookieOptions, path: '/api/auth' };
-
-function hashToken(token) {
-    return crypto.createHash('sha256').update(token).digest('hex');
-}
-
-function sendAccessToken(res, user, is2FAVerified) {
-    const token = jwt.sign(
-        { id: user.id, username: user.username, role: user.role, is2FAVerified },
-        process.env.JWT_SECRET,
-        { algorithm: 'HS256', expiresIn: ACCESS_TOKEN_TTL / 1000 }
-    );
-
-    // Même durée que le JWT : le cookie disparaît des DevTools quand le jeton expire
-    res.cookie('token', token, { ...cookieOptions, maxAge: ACCESS_TOKEN_TTL });
-}
-
-// refreshToken opaque : une simple chaîne aléatoire, qui ne contient aucune
-// information et n'a de valeur que tant qu'elle existe en base.
-function sendRefreshToken(res, userId, familyId, is2FAVerified) {
-    const refreshToken = crypto.randomBytes(64).toString('hex');
-
-    db.prepare(`
-        INSERT INTO refresh_tokens (user_id, family_id, token_hash, expires_at, is_2fa_verified)
-        VALUES (?, ?, ?, ?, ?)
-    `).run(userId, familyId, hashToken(refreshToken), Date.now() + REFRESH_TOKEN_TTL, is2FAVerified ? 1 : 0);
-
-    res.cookie('refreshToken', refreshToken, { ...refreshCookieOptions, maxAge: REFRESH_TOKEN_TTL });
-}
-
-// Les options (dont path) doivent être les mêmes qu'à la création,
-// sinon le navigateur considère qu'il s'agit d'un autre cookie.
-function clearAuthCookies(res) {
-    res.clearCookie('token', cookieOptions);
-    res.clearCookie('refreshToken', refreshCookieOptions);
-}
-
-// Challenge 2 : on simule l'envoi par Alfred en affichant le code dans la console du serveur
-function sendAlfredCode(user) {
-    const code = crypto.randomInt(0, 1000000).toString().padStart(6, '0');
-
-    db.prepare(`
-        INSERT OR REPLACE INTO codes_2fa (user_id, code, expires_at, attempts)
-        VALUES (?, ?, ?, 0)
-    `).run(user.id, code, Date.now() + CODE_2FA_TTL);
-
-    console.log(`[Alfred] Code de validation pour ${user.username} : ${code} (valable 5 minutes)`);
-}
-
-// 1. Connexion : vérifie le mot de passe puis dépose les deux cookies
+// 1. Connexion, premier verrou : vérifie le mot de passe mais ne donne aucun jeton.
+// Les cookies sont déposés par /api/verify-2fa, une fois le code TOTP validé.
 router.post('/login', async (req, res) => {
     const { username, password } = req.body || {};
 
@@ -92,15 +30,25 @@ router.post('/login', async (req, res) => {
         return res.status(401).json({ message: 'Identifiants invalides' });
     }
 
-    // Ménage : les jetons expirés ne servent plus, même pour détecter un vol
-    db.prepare('DELETE FROM refresh_tokens WHERE expires_at < ?').run(Date.now());
+    // TP4 : la 2FA est obligatoire, aucun jeton n'est distribué sans elle
+    if (user.two_factor_enabled === 0) {
+        return res.status(403).json({
+            code: '2FA_SETUP_REQUIRED',
+            message: 'Accès refusé : vous devez activer la double authentification'
+        });
+    }
 
-    // Challenge 2 : le premier JWT n'ouvre pas les commandes de la Batmobile
-    sendAccessToken(res, user, false);
-    sendRefreshToken(res, user.id, crypto.randomUUID(), false);
-    sendAlfredCode(user);
+    // On retient que le mot de passe est bon, /api/verify-2fa le vérifiera
+    db.prepare(`
+        INSERT OR REPLACE INTO login_2fa (user_id, expires_at, attempts)
+        VALUES (?, ?, 0)
+    `).run(user.id, Date.now() + LOGIN_2FA_TTL);
 
-    res.json({ message: 'Connexion réussie' });
+    res.json({
+        requires2FA: true,
+        message: 'Étape 1 validée. Veuillez fournir votre code TOTP.',
+        username: user.username
+    });
 });
 
 // 2. Rafraîchissement : échange un refreshToken valide contre un nouvel accessToken
@@ -137,13 +85,12 @@ router.post('/refresh', (req, res) => {
 
     // Relu en base pour que le nouveau JWT reflète un éventuel changement de rôle
     const user = db.prepare('SELECT id, username, role FROM users WHERE id = ?').get(row.user_id);
-    const is2FAVerified = row.is_2fa_verified === 1;
 
     // Challenge 1 : rotation. L'ancien jeton est marqué comme utilisé plutôt que
     // supprimé, pour pouvoir reconnaître une tentative de réutilisation.
     db.prepare('UPDATE refresh_tokens SET used = 1 WHERE id = ?').run(row.id);
-    sendRefreshToken(res, user.id, row.family_id, is2FAVerified);
-    sendAccessToken(res, user, is2FAVerified);
+    sendRefreshToken(res, user.id, row.family_id);
+    sendAccessToken(res, user);
 
     res.json({ message: 'accessToken renouvelé' });
 });
@@ -151,7 +98,7 @@ router.post('/refresh', (req, res) => {
 // 3. Déconnexion : pas de checkJWT, l'accessToken a pu expirer entre-temps.
 // Le DELETE en base révoque immédiatement ce refreshToken : même copié depuis un
 // Bat-phone volé, il ne permet plus d'obtenir de jeton. L'accessToken déjà émis
-// reste valable au pire 15 secondes, d'où sa durée de vie très courte.
+// reste valable au pire 15 minutes, d'où sa durée de vie courte.
 router.post('/logout', (req, res) => {
     const refreshToken = req.cookies.refreshToken;
     const row = refreshToken
@@ -202,40 +149,6 @@ router.post('/change-password', checkJWT, async (req, res) => {
       .run(user.id, currentToken ? hashToken(currentToken) : '');
 
     res.json({ message: 'Mot de passe modifié' });
-});
-
-// 5. Challenge 2 : saisie du code d'Alfred pour obtenir un JWT avec is2FAVerified: true
-router.post('/verify-2fa', checkJWT, (req, res) => {
-    const { code } = req.body || {};
-    const pending = db.prepare('SELECT * FROM codes_2fa WHERE user_id = ?').get(req.user.id);
-
-    if (!pending || pending.expires_at < Date.now()) {
-        return res.status(403).json({ message: 'Aucun code valide : reconnectez-vous pour en recevoir un nouveau' });
-    }
-
-    if (String(code) !== pending.code) {
-        // Limite les essais : sans elle, on pourrait tester les 1 000 000 codes possibles
-        if (pending.attempts + 1 >= CODE_2FA_MAX_ATTEMPTS) {
-            db.prepare('DELETE FROM codes_2fa WHERE user_id = ?').run(req.user.id);
-            return res.status(403).json({ message: 'Trop d\'essais : code annulé, reconnectez-vous' });
-        }
-
-        db.prepare('UPDATE codes_2fa SET attempts = attempts + 1 WHERE user_id = ?').run(req.user.id);
-        return res.status(403).json({ message: 'Code incorrect' });
-    }
-
-    // Code à usage unique
-    db.prepare('DELETE FROM codes_2fa WHERE user_id = ?').run(req.user.id);
-
-    // L'état est mémorisé sur le refreshToken de cet appareil, pour que
-    // les accessTokens émis par /refresh gardent is2FAVerified: true.
-    const refreshToken = req.cookies.refreshToken;
-    if (refreshToken) {
-        db.prepare('UPDATE refresh_tokens SET is_2fa_verified = 1 WHERE token_hash = ?').run(hashToken(refreshToken));
-    }
-
-    sendAccessToken(res, req.user, true);
-    res.json({ message: 'Double validation réussie' });
 });
 
 module.exports = router;

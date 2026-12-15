@@ -60,31 +60,13 @@ async function loadProfile() {
 
     document.getElementById('username').textContent = user.username;
     document.getElementById('role').textContent = user.role;
-    document.getElementById('twofa').textContent = user.is2FAVerified ? 'validee' : 'non validee';
+    document.getElementById('scopes').textContent = user.scopes.join(', ');
     document.getElementById('expires').textContent = new Date(user.expiresAt).toLocaleTimeString();
 }
 
-async function openBatmobile() {
-    const res = await apiFetch('/api/user/secret-batmobile');
-    const data = await res.json();
-
-    if (res.status === 403 && data.code === '2FA_REQUIRED') {
-        document.getElementById('twofa-form').hidden = false;
-        showStatus(data.message, 'warning');
-        return;
-    }
-
-    showStatus(`${data.message} : ${data.commandes.join(', ')}`, 'success');
-}
-
-document.getElementById('reload-profile').addEventListener('click', loadProfile);
-
-document.getElementById('batmobile').addEventListener('click', openBatmobile);
-
-document.getElementById('twofa-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-
-    const res = await postJson('/api/auth/verify-2fa', { code: document.getElementById('code').value });
+// TP4, challenge 2 : l'API répond 403 si le droit (scope) n'est pas dans le JWT
+async function openCommand(url) {
+    const res = await apiFetch(url);
     const data = await res.json();
 
     if (!res.ok) {
@@ -92,11 +74,14 @@ document.getElementById('twofa-form').addEventListener('submit', async (e) => {
         return;
     }
 
-    e.target.hidden = true;
-    e.target.reset();
-    await loadProfile();
-    await openBatmobile();
-});
+    showStatus(`${data.message} : ${data.contenu.join(', ')}`, 'success');
+}
+
+document.getElementById('reload-profile').addEventListener('click', loadProfile);
+
+document.getElementById('batmobile').addEventListener('click', () => openCommand('/api/user/secret-batmobile'));
+
+document.getElementById('armory').addEventListener('click', () => openCommand('/api/user/armory'));
 
 document.getElementById('password-form').addEventListener('submit', async (e) => {
     e.preventDefault();
