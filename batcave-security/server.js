@@ -63,6 +63,11 @@ app.post('/register', async (req, res) => {
         return res.status(400).json({ message: 'Username cannot contain spaces' });
     }
 
+    // En HTTP Basic, ':' sépare le pseudo du mot de passe : il est interdit dans le pseudo
+    if (username.includes(':')) {
+        return res.status(400).json({ message: 'Username cannot contain ":"' });
+    }
+
     if (password.length < 8) {
         return res.status(400).json({ message: 'Password must be at least 8 characters long' });
     }
@@ -93,7 +98,11 @@ function basicAuthmiddleware(req, res, next) {
 
     const base64Credentials = authHeader.split(' ')[1];
     const credentials = Buffer.from(base64Credentials, 'base64').toString('utf-8');
-    const [username, password] = credentials.split(':');
+
+    // On coupe au premier ':' seulement, car le mot de passe peut en contenir
+    const separator = credentials.indexOf(':');
+    const username = credentials.slice(0, separator);
+    const password = credentials.slice(separator + 1);
 
     // Bonus : cet utilisateur est-il bloqué suite à 3 échecs ?
     const attempt = failedAttempts[username];
