@@ -26,7 +26,7 @@
     fetch('/api/me', { headers: { 'Authorization': authHeader } })
       .then(res => res.json())
       .then(data => {
-        document.getElementById('welcome').textContent = `Bienvenue, Monsieur le meme mec qui joue dans l'Odysee ${data.username}`;
+        document.getElementById('welcome').textContent = `Bienvenue, Justicier ${data.username}`;
       });
 
     fetch('/api/secrets', { headers: { 'Authorization': authHeader } })

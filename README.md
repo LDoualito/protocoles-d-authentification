@@ -14,6 +14,12 @@ npm install
 npm start          # http://localhost:3005
 ```
 
+Un nouvel inscrit a le rôle `USER`. Pour accéder aux routes protégées, s'inscrire sur
+`/register.html` puis donner le rôle `ADMIN` au compte :
+```bash
+node make-admin.js batman
+```
+
 | Route | Description |
 |---|---|
 | `POST /register` | Inscription, mot de passe haché avec bcrypt (409 si le pseudo existe) |
