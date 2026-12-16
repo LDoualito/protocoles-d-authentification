@@ -176,3 +176,84 @@ Challenges :
 1. **Vol de jetons** : déjà en place depuis le TP3 (colonne `used`).
 2. **Scopes** : le JWT contient les droits de l'utilisateur, vérifiés par `checkScope()`.
    Batman peut tout faire, Robin reçoit un 403 sur la Batmobile et l'armurerie.
+
+## TP5 - `batcave-oauth` : OAuth 2.0 et OpenID Connect
+
+Plus aucun mot de passe dans l'application : l'identité est déléguée à Google, GitHub
+et Facebook. Flux *Authorization Code* + PKCE codé sans librairie d'authentification
+(Express, `fetch` et `crypto`).
+
+```bash
+cd batcave-oauth
+npm install
+cp .env.example .env    # puis générer SESSION_SECRET et compléter les client ID / secrets
+npm start               # http://localhost:3000
+```
+
+### Créer les applications chez les fournisseurs
+
+| Fournisseur | Console | URI de redirection |
+|---|---|---|
+| Google | [Google Cloud Console](https://console.cloud.google.com) | `http://localhost:3000/api/auth/callback/google` |
+| GitHub | [Developer Settings > OAuth Apps](https://github.com/settings/developers) | `http://localhost:3000/api/auth/callback/github` |
+| Facebook | [Meta for Developers](https://developers.facebook.com/apps) | `http://localhost:3000/api/auth/callback/facebook` |
+
+Un fournisseur sans identifiants dans le `.env` affiche « pas encore configuré », les
+autres fonctionnent quand même. Pour Google, ajouter son adresse dans les utilisateurs de test.
+
+| | Google | GitHub | Facebook |
+|---|---|---|---|
+| Protocole | OIDC | OAuth 2.0 | OIDC + API Graph |
+| Scopes | `openid profile email` | `read:user user:email` | `openid public_profile email` |
+| Profil lu dans | le jeton d'identité | `/user` et `/user/emails` | `/me?fields=id,name,email` |
+
+| Route | Description |
+|---|---|
+| `GET /api/auth/login/:provider` | Crée `state`, `nonce` et PKCE, puis redirige vers le fournisseur |
+| `GET /api/auth/callback/:provider` | Vérifie le `state`, échange le code, enregistre l'utilisateur |
+| `GET /api/auth/dashboard` | Page protégée |
+| `GET /api/auth/logout` | Détruit la session |
+| `GET /missions` | Bonus : missions lues sur le port 5000 |
+
+- **Base de données** : la clé primaire de `users` est `(provider, id)`, comme le `ON CONFLICT`.
+  L'email n'est pas `UNIQUE` : on peut avoir la même adresse chez Google et chez GitHub.
+- **`state`** : enregistré en base et dans la session du navigateur, valable 10 minutes, utilisé une fois.
+- **Annulation** : `?error=access_denied` redirige vers `error.html`.
+- **Limites de l'IA** (étape 2) : en commentaire dans `config/providers.js`.
+
+### Bonus : Bat-Auth, notre propre fournisseur d'identité
+
+| Dossier | Port | Rôle |
+|---|---|---|
+| `batcave-oauth` | 3000 | Application cliente |
+| `batcave-auth-server` | 4000 | Serveur d'autorisation : `GET /authorize`, `POST /token` |
+| `batcave-resource-server` | 5000 | Serveur de ressources : `GET /api/missions` |
+
+Préparer les deux serveurs (une seule fois), puis compléter les `.env` :
+```bash
+cd batcave-auth-server && npm install && cp .env.example .env && npm run seed
+cd ../batcave-resource-server && npm install && cp .env.example .env
+```
+
+Ensuite, `npm start` dans chacun des trois dossiers, un terminal par serveur.
+
+Deux secrets sont partagés entre les `.env` :
+- `JWT_SECRET` : le même sur les ports 4000 et 5000 ;
+- `CLIENT_SECRET` (port 4000) : le même que `BATAUTH_CLIENT_SECRET` (port 3000).
+
+Comptes de test : `batman@batcave.com` / `gotham123` et `robin@batcave.com` / `nightwing2024`.
+
+### Arborescence du TP5
+
+```
+batcave-oauth/
+├── server.js
+├── config/db.js           tables oauth_sessions et users
+├── config/providers.js    réglages des fournisseurs
+├── routes/                authRoutes.js, missionRoutes.js
+├── controllers/           authController.js, missionController.js
+├── services/              cryptoService.js (PKCE), oauthService.js (appels aux fournisseurs)
+├── models/userModel.js    requêtes SQL
+├── middlewares/authCheck.js
+└── public/                index.html, error.html/.js, style.css
+```

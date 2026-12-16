@@ -1,0 +1,60 @@
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: #0a0a2a;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 380px;
+  padding: 32px;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+/* Commun aux boutons */
+.login-button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 12px 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #ffffff;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.login-button:hover {
+  opacity: 0.85;
+}
+
+.login-button:focus-visible {
+  outline: 3px solid #62b3c8;
+  outline-offset: 2px;
+}
+
+/* Couleurs des marques */
+.google {
+  border-color: #747775;
+  background: #ffffff;
+  color: #1f1f1f;
+}
+
+.github {
+  background: #24292f;
+}
+
+.facebook {
+  background: #0866ff;
+}
+
+.batauth {
+  margin-bottom: 0;
+  background: #ffd500;
+  color: #0a0a2a;
+}
